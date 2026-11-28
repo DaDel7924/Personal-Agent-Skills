@@ -1,0 +1,6 @@
+{
+  "name": "personal-agent-skills",
+  "displayName": "个人插件包 (Personal Agent Skills)",
+  "version": "1.0.0",
+  "description": "个人跨设备 Antigravity 插件包：包含全局中文交互规则，以及 exam-score-analysis、grill-me、grilling 技能。"
+}
