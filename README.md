@@ -83,3 +83,50 @@ tar -xz --strip-components=1 -C ~/.gemini/config/plugins/personal-agent-skills
 ```
 
 安装完成后，Antigravity 会自动发现 `~/.gemini/config/plugins/personal-agent-skills` 并加载全部规则与技能。
+
+---
+
+## 其他 Agent 怎么用（多宿主速查指南）
+
+本仓库遵循开放的 **Agent Skills 标准**，不仅可用于 Antigravity，也可以直接在 Claude Code、Codex、Cursor、Gemini CLI、WorkBuddy 等主流 Agent 中使用。
+
+### 一、技能（`exam-score-analysis`、`grill-me`、`grilling`）安装方式
+
+#### 方式 1：一行通用命令（最省事，需目标电脑有 Node.js）
+
+支持 **Claude Code、Codex、Cursor、Gemini CLI、Windsurf** 等 30+ 宿主，在终端运行：
+
+```bash
+# 安装仓库中的技能（运行时会让你勾选用哪些技能、装到哪些 Agent）
+npx skills add https://github.com/DaDel7924/Personal-Agent-Skills
+```
+
+如果只想单独装 `grill-me`（记得连它依赖的 `grilling` 一起选）：
+
+```bash
+npx skills add https://github.com/DaDel7924/Personal-Agent-Skills --skill grill-me --skill grilling
+```
+
+#### 方式 2：不装命令行工具，直接手动复制文件夹
+
+在 GitHub 网页点绿色按钮 **Code → Download ZIP** 下载解压，把里面 `skills/` 下的技能文件夹复制到对应 Agent 的技能目录即可：
+
+| Agent | 全局技能目录（所有项目通用） | 单项目目录 |
+| :--- | :--- | :--- |
+| **Antigravity** | `~/.gemini/config/plugins/personal-agent-skills/`（整包放进去）或 `~/.gemini/config/skills/` | `.agents/skills/` |
+| **Claude Code** | `~/.claude/skills/` | `.claude/skills/` |
+| **Codex** | `~/.codex/skills/` | `.agents/skills/` |
+| **Cursor** | `~/.cursor/skills/` | `.cursor/skills/` |
+| **Gemini CLI** | `~/.gemini/skills/` | `.gemini/skills/` |
+| **WorkBuddy 等图形化工具** | 在「技能管理 / 导入技能」里直接粘贴仓库地址，或导入解压后的单个技能文件夹 | — |
+
+### 二、全局中文规则（`rules/AGENTS.md`）怎么给其他 Agent 用
+
+技能目录各家基本通用，但**全局规则文件**每家名字不太一样。把仓库里 `rules/AGENTS.md` 的内容复制到对应位置即可：
+
+- **Claude Code**：粘贴到 `~/.claude/CLAUDE.md`
+- **Codex**：粘贴到 `~/.codex/AGENTS.md`
+- **Gemini CLI / Antigravity**：粘贴到 `~/.gemini/GEMINI.md`（用 Antigravity 插件模式时会自动加载，无需手动复制）
+- **Cursor**：打开 `Settings → Rules → User Rules` 粘贴进去
+
+> **小提醒**：目前仓库根目录的 `exam-score-analysis/` 和 `skills/exam-score-analysis/` 各有一份，所以用 `npx skills add` 时如果看到两个同名的 `exam-score-analysis`，勾选其中一个即可；以后修改该技能时记得两边同步更新（或者等其他工具都切到 `skills/` 目录后，只留 `skills/` 里这一份维护会更省心）。
