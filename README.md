@@ -103,6 +103,8 @@ Windows 可使用 `py -3 scripts/build_chatgpt_plugin.py`。构建会生成 `dis
 
 ## 其他 Agent 安装方式
 
+其他宿主仅应使用仓库根目录的 `skills/`；`platforms/chatgpt/` 是构建适配层，不是独立可安装的完整技能目录。若安装器递归发现同名技能，选择根目录版本，避免重复加载。ChatGPT/Codex 私人插件应按照上面的构建与部署方式使用。
+
 ### 一行通用命令（需 Node.js）
 
 ```bash
