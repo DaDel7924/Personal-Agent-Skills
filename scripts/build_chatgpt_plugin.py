@@ -22,18 +22,47 @@ SHARED = {
     "LICENSE": "THIRD_PARTY_LICENSES.md",
 }
 
-# Host-specific metadata and skill entry points from the released private plugin.
+# Host-specific metadata and UI settings only. Skill entry points and the
+# legacy manifest are generated from canonical sources below.
 ADAPTER_FILES = (
     "plugin.json",
-    ".codex-plugin/plugin.json",
     "README.md",
-    "skills/grill-me/SKILL.md",
-    "skills/task-compass/SKILL.md",
     "skills/grill-me/agents/openai.yaml",
     "skills/reframe/agents/openai.yaml",
     "skills/sharpen/agents/openai.yaml",
     "skills/task-compass/agents/openai.yaml",
 )
+
+
+# Only host-specific path/loading sentences differ from the canonical root
+# instructions. If an upstream edit changes an anchor, fail rather than
+# silently generating a stale or incorrect adaptation.
+ENTRY_ADAPTATIONS = {
+    "skills/grill-me/SKILL.md": (
+        ("Read and follow [grilling/SKILL.md](../grilling/SKILL.md), resolving the path from this SKILL.md's directory. Use the bundled grilling core exactly once; do not re-run a duplicate interview.", "Read and follow [grilling.md](references/grilling.md) in this skill directory."),
+    ),
+    "skills/task-compass/SKILL.md": (
+        ("按所选阶段使用本 Personal-Agent-Skills 插件包内的技能（不要调用其他目录的同名技能）。用户主动调用 `/task-compass` 即请求按需调度。优先读取下列实际 SKILL.md 文件（路径相对于本 SKILL.md 所在目录），按其完整内容行事；如宿主提供可明确指向本包组件的调用机制，也可使用该机制。", "按所选阶段使用同一 Task Compass 包内的技能（不是选择仍保留的同名独立插件）。优先使用宿主提供的、在当前包内明确指向该技能的调用机制。若宿主没有对应机制，而允许读取技能文件，则相对于本 SKILL.md 所在目录读取下列实际文件，按其完整内容行事："),
+        ("- Grill Me：`../grill-me/SKILL.md`，再按该入口读取同包唯一的 `../grilling/SKILL.md` 核心。", "- Grill Me：`../grill-me/SKILL.md`，再按该文件读取其目录下的 `references/grilling.md`。"),
+    ),
+}
+
+def adapt_entry(path: str) -> bytes:
+    text = (ROOT / path).read_bytes().decode("utf-8")
+    for source, target in ENTRY_ADAPTATIONS[path]:
+        if text.count(source) != 1:
+            raise ValueError(f"Host adaptation anchor must occur exactly once: {path}")
+        text = text.replace(source, target, 1)
+    return text.encode("utf-8")
+
+def legacy_manifest(manifest: dict) -> bytes:
+    """Generate the Codex compatibility manifest from the portable manifest."""
+    legacy = {"interface": manifest["extensions"]["com.openai"]["interface"]}
+    for field in ("name", "version", "description", "author", "keywords", "license", "homepage", "repository"):
+        if field in manifest:
+            legacy[field] = manifest[field]
+    legacy["skills"] = "./skills"
+    return (json.dumps(legacy, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
 def build_files() -> tuple[dict[str, bytes], str]:
     files = {p: (OVERLAY / p).read_bytes() for p in ADAPTER_FILES}
@@ -47,7 +76,14 @@ def build_files() -> tuple[dict[str, bytes], str]:
     )
     if not files["assets/icon.png"].startswith(bytes.fromhex("89504e470d0a1a0a")):
         raise ValueError("Invalid PNG icon")
+    for path in ENTRY_ADAPTATIONS:
+        if (OVERLAY / path).exists():
+            raise ValueError(f"Repeated derived skill entry in overlay: {path}")
+        files[path] = adapt_entry(path)
+    if (OVERLAY / ".codex-plugin/plugin.json").exists():
+        raise ValueError("Repeated derived compatibility manifest in overlay")
     manifest = json.loads(files["plugin.json"])
+    files[".codex-plugin/plugin.json"] = legacy_manifest(manifest)
     legacy = json.loads(files[".codex-plugin/plugin.json"])
     version = manifest["version"]
     if manifest.get("$schema") != "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json":
