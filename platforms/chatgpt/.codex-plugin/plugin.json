@@ -1,0 +1,32 @@
+{
+  "interface": {
+    "brandColor": "#285A72",
+    "capabilities": [
+      "Interactive"
+    ],
+    "category": "Productivity",
+    "composerIcon": "./assets/icon.png",
+    "defaultPrompt": "请使用 Task Compass（task-compass）按需判断本任务需要 Reframe、Grill Me 或 Sharpen，按所需阶段执行。保留已确认内容，不扩大任务范围，必要时等待我确认方案再执行。我的需求是：",
+    "developerName": "小呼大王",
+    "displayName": "Task Compass",
+    "logo": "./assets/icon.png",
+    "longDescription": "按需选择和顺序衔接 Reframe（Lauren Tan）、Grill Me（Matt Pocock，兼容增强版）与 Sharpen（Lauren Tan），保留原有技能入口。支持单独调用；分轮访谈等待用户确认，区分事实与决策，不擅自改变已确认内容。",
+    "shortDescription": "任务罗盘：需求澄清、决策与任务深化"
+  },
+  "name": "task-compass",
+  "version": "0.1.0",
+  "description": "任务罗盘：按需调用 Reframe、Grill Me 和 Sharpen，澄清需求、确认决策并深化执行与验收。保留原始来源与兼容增强版 Grill Me。",
+  "author": {
+    "name": "小呼大王"
+  },
+  "keywords": [
+    "task-compass",
+    "reframe",
+    "grill-me",
+    "sharpen",
+    "pstack",
+    "workflow"
+  ],
+  "license": "MIT",
+  "skills": "./skills"
+}
