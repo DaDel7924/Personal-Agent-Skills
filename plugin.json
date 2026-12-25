@@ -1,7 +1,12 @@
 {
   "name": "personal-agent-skills",
   "displayName": "小呼大王的Antigravity插件包",
-  "version": "1.0.0",
-  "description": "个人跨设备 Antigravity 插件包：包含全局中文交互规则，以及 exam-score-analysis、grill-me、grilling 技能。",
-  "logo": "assets/logo.png"
+  "version": "1.1.0",
+  "description": "个人跨设备 Antigravity 插件包：包含全局中文交互规则与中央知识库指针，以及 grill-me、grilling（mattpocock/skills）和 reframe、sharpen（poteto/pstack）技能。",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "用 /reframe 帮我梳理这个想法的专业术语与边界",
+    "用 /sharpen 把这个任务提示词深化到专业级标准",
+    "用 /grill-me 逐层追问并敲定我的教学/开发方案"
+  ]
 }
