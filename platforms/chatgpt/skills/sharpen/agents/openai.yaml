@@ -1,0 +1,7 @@
+interface:
+  display_name: Sharpen
+  short_description: 深化任务方法与独立验收标准
+  default_prompt: 请使用 Sharpen 技能，基于我的已确认需求深化执行方法、原始材料、验证与验收要求。只重写任务指令，不扩大范围、不修改已确认决策，不开始执行。
+  brand_color: '#285A72'
+policy:
+  allow_implicit_invocation: false
