@@ -1,0 +1,7 @@
+interface:
+  display_name: Task Compass
+  short_description: 按需调度需求澄清、决策与任务深化
+  default_prompt: 请使用 Task Compass（task-compass）根据我的需求按需选择 Reframe、Grill Me 或 Sharpen；必要时依次运行，不扩大任务范围，方案确认前不执行。
+  brand_color: '#285A72'
+policy:
+  allow_implicit_invocation: true
