@@ -1,6 +1,6 @@
 # Personal-Agent-Skills
 
-个人跨设备 Agent 技能与 **Google Antigravity** 插件包。每个技能遵循开放 Agent Skills 标准（`SKILL.md`），可直接用于 Antigravity、Claude Code、Codex、Cursor、Gemini CLI 等宿主。
+个人跨设备 Agent 技能源码仓库。根目录提供 **Google Antigravity 桌面端插件**，`platforms/chatgpt/` 提供 **ChatGPT/Codex 私人 Task Compass 插件** 的平台适配源码。共享核心遵循开放 Agent Skills 标准（`SKILL.md`），两端从本仓库维护同一份核心指令。
 
 ## 内置内容
 
@@ -30,6 +30,10 @@ Personal-Agent-Skills/
 ├── plugin.json
 ├── README.md
 ├── THIRD_PARTY_LICENSES.md
+├── platforms/
+│   └── chatgpt/             # ChatGPT/Codex 平台适配源码与元数据
+├── scripts/
+│   └── build_chatgpt_plugin.py  # 从共享核心构建 ChatGPT 私人插件 ZIP
 ├── assets/
 │   └── logo.png
 ├── rules/
@@ -42,7 +46,9 @@ Personal-Agent-Skills/
     └── task-compass/SKILL.md
 ```
 
-## 在新设备 / 其他账户下安装为 Antigravity 插件
+## Antigravity 桌面端：安装、更新与使用
+
+当前 Antigravity 插件版本：**V1.2.0**。以下两种方式任选其一。已安装时先在 Plugins/Installed（已安装）查看版本；若旧版仍在，使用当前客户端支持的更新方式，不重复创建同名插件。更新后打开新对话或使用 `/skills reload`（CLI）刷新技能，并核对 `/task-compass` 是否可用。
 
 ### 方式一：使用 Antigravity CLI（已安装 `agy` 时）
 
@@ -57,6 +63,43 @@ mkdir -p ~/.gemini/config/plugins/personal-agent-skills && \
 curl -fsSL https://github.com/DaDel7924/Personal-Agent-Skills/archive/refs/heads/main.tar.gz | \
 tar -xz --strip-components=1 -C ~/.gemini/config/plugins/personal-agent-skills
 ```
+
+### 桌面端调用
+
+在 Antigravity 桌面端新建对话，输入例如：
+
+> /task-compass 请按需分析我的教学任务：[任务描述]
+
+也可以直接使用 `/reframe`、`/grill-me`、`/sharpen`。若要检查安装版本，使用插件管理页面或 `agy plugin list`。源码兼容性已核对，但实际安装和调度需在桌面客户端验证。
+
+## ChatGPT / Codex：安装、更新与使用
+
+当前私人插件：**Task Compass V0.1.0**。它与 Antigravity V1.2.0 共用核心技能，但各自的插件包装与加载路径不同。
+
+### 已创建的私人插件（推荐）
+
+1. 在 ChatGPT 或支持私人插件的 Codex 客户端登录同一个 ChatGPT 账户。
+2. 打开插件管理 →「由你创建」，找到 **Task Compass**，选择或启用它。
+3. 在新对话中选择 Task Compass 一个插件，输入「请使用 Task Compass 按需分析我的需求：[任务]」。若明确只需要某个技能，直接指定 Reframe、Grill Me 或 Sharpen。
+4. Grill Me 按轮等待用户回答；最终确认前不擅自开始实际执行。具体客户端是否已启用插件及技能加载情况需要实际测试。
+
+GitHub 源码更新不会自动刷新 ChatGPT 私人插件。不要把 GitHub 地址当作可直接安装 ChatGPT 插件的链接。
+
+### 从仓库构建 ChatGPT 私人插件（维护与重新部署）
+
+在仓库根目录中运行（Python 3.10+，仅使用标准库）：
+
+```bash
+python3 scripts/build_chatgpt_plugin.py --check
+python3 scripts/build_chatgpt_plugin.py
+```
+
+Windows 可使用 `py -3 scripts/build_chatgpt_plugin.py`。构建会生成 `dist/task-compass-0.1.0.zip`（实际文件名随插件版本变化）。也可以使用 `--output` 指定 ZIP 位置。将 ZIP 交给 ChatGPT/Codex 的插件创建/更新流程，更新现有私人插件时应保留原插件身份并回读验证；不需要创建重复插件。
+
+- `skills/` 下 Reframe、Sharpen、Grilling 核心及 `THIRD_PARTY_LICENSES.md` 是唯一共享源。
+- `platforms/chatgpt/` 只保存 ChatGPT 专用清单、两处适配入口、技能代理配置、说明和原图标的 Base64 表示。构建时引用共享源码，生成完整 ZIP；不会把 Antigravity 的 `rules/AGENTS.md` 打入 ChatGPT 包。
+- 为避免向公开仓库发布账户专属资料，源码清单使用显示名，不包含账户邮箱、私有插件 ID 或短期下载地址。平台可能在保存时归属到实际账户，这是正常的发布元数据差异。
+- 生成的 ZIP 属于部署产物，不作为第二份手工维护的源代码；不要反向覆盖共享核心。
 
 ## 其他 Agent 安装方式
 
@@ -83,7 +126,7 @@ npx skills add https://github.com/DaDel7924/Personal-Agent-Skills
 
 ## ChatGPT/Codex 与 Antigravity 的共同维护
 
-- 本仓库作为双方共享的技能源码权威源（SSOT）；`skills/reframe/SKILL.md`、`skills/sharpen/SKILL.md`、`skills/grilling/SKILL.md` 为核心指令，`skills/task-compass/SKILL.md` 为调度入口。ChatGPT/Codex 私人插件是部署副本，仅允许必要的平台加载路径与元数据差异；Antigravity 不重复维护 Grilling 核心。
+- 本仓库作为双方共享的技能源码权威源（SSOT）；`skills/reframe/SKILL.md`、`skills/sharpen/SKILL.md`、`skills/grilling/SKILL.md` 为核心指令，`skills/task-compass/SKILL.md` 为调度入口。ChatGPT/Codex 通过 `platforms/chatgpt/` 适配层和 `scripts/build_chatgpt_plugin.py` 直接使用共享核心构建部署副本，仅允许必要的平台加载路径与元数据差异；不复制维护 Grilling 核心。
 - 版本对应：Antigravity 本包 V1.2.0 ↔ ChatGPT/Codex Task Compass V0.1.0（相同核心技能与调度方案）。GitHub 仓库更新不会自动刷新私人 ChatGPT 插件；最终交付方须分别更新、回读并验证两端版本，未实际安装测试的端标记为待验。
 - 任一方修改前先读取当前 `main` 的版本、技能及更新记录，核实上游变更，明确范围、差异和风险；未经用户确认不得升级、覆盖已确认核心指令或修改全局规则。每次由一方负责写入并提交，另一方可独立复核；避免并发写入、重复源码、重复 HANDOFF。
 - 源码更新须保留原作者归属与完整许可（见 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)）；修改完成后复核实际文件、路径、版本、确认门槛和兼容性。未同步部署的差异应明确说明，不能声称双端已一致。
